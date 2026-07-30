@@ -37,4 +37,4 @@ flowchart LR
   V --> N
 ```
 
-Last consolidated: 2026-07-30. Supabase schema/data and Vercel encrypted environment configuration are verified; replacement production deployment remains pending until explicitly recorded in [[operations/Deployment and Operations]].
+Last consolidated: 2026-07-30. Supabase schema/data, the owner-approved direct/session pool topology, encrypted Vercel environment configuration, and production deployment are verified in [[operations/Deployment and Operations]].

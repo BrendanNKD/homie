@@ -1,7 +1,7 @@
 # QA report — database-backed simplified dashboard
 
 Date: 2026-07-30
-Status: **Pass — local and Supabase integration complete; deployed smoke pending**
+Status: **Pass — local, Supabase, and deployed production verification complete**
 
 ## Passed evidence
 - `npm run typecheck`
@@ -31,5 +31,8 @@ Without `DATABASE_URL`, `/` returned HTTP 200 with “Your subscription data is 
 ## Supabase evidence
 The migration runner applied 2 migrations and checksum-skipped both on replay through the owner’s direct pool link. Remote DBA checks passed TLS-required connection, counts, migration ledger, six-month/current/total aggregates, four subscription cards, and query-plan node review. The full production standalone Playwright suite then ran against Supabase: 7 passed and 1 intentional desktop skip.
 
-## Pending
-Vercel deployed production smoke test. Docker runtime execution remains documented evidence debt because Docker is unavailable on this host.
+## Production evidence — 2026-07-30T09:52:35Z
+`https://subtrack-fawn.vercel.app` and `/api/health` returned 200. Required security headers were present. Desktop 1440×1000 and mobile 390×844 each rendered 4 cards, 6 bars, `$37.97` current spend, and `$587.73` total spend with no overflow, console/page errors, or database-credential markers. Manual desktop review found no clipping or broken styling.
+
+## Non-blocking evidence debt
+Docker runtime execution remains pending because Docker is unavailable on this host; Dockerfile and Compose static gates pass.

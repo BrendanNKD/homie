@@ -1,11 +1,11 @@
 # Database-backed solution architecture
 
 ## Decision
-Use Next.js server rendering with the lightweight `postgres` driver. The server reads PostgreSQL through `DATABASE_URL`; local Compose points to its `db` service and Vercel points to the Supabase transaction pooler. The browser receives typed display data, never credentials or a direct database client.
+Use Next.js server rendering with the lightweight `postgres` driver. The server reads PostgreSQL through `DATABASE_URL`; local Compose points to its `db` service and Vercel points to the owner-approved Supabase direct/session pool endpoint. The browser receives typed display data, never credentials or a direct database client.
 
 ## Runtime components
 1. `src/app/page.tsx` — dynamic server route and explicit unavailable state.
-2. `src/lib/db/client.ts` — server-only, lazy pooled connection with `max: 1` and prepared statements disabled for transaction-pooler compatibility.
+2. `src/lib/db/client.ts` — server-only, lazy pooled connection with `max: 1`, TLS required remotely, and prepared statements disabled for pooled-endpoint compatibility.
 3. `src/lib/db/queries.ts` — bounded aggregate and subscription-history queries.
 4. `src/components/subscription-dashboard.tsx` — two-area presentational UI.
 5. `database/migrations/*.sql` — authoritative schema and seed data.

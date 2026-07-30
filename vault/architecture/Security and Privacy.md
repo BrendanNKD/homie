@@ -16,9 +16,9 @@ Protect the server-only database credential, fictional test-data integrity, migr
 - CSP, frame denial, MIME-sniff denial, restricted permissions/referrers, HTTPS, and HSTS remain release controls.
 
 ## Supabase posture
-Vercel should use the transaction-pooler URL with TLS. Migrations use an owner-supplied direct/session URL. Because there is no login, only fictional public test data is allowed. Authentication, ownership columns, least-privilege runtime role, RLS, retention, and authorization tests are blockers before real personal data.
+Vercel uses the owner-approved direct/session pool URL with TLS for runtime and deliberate migrations. A transaction pooler is an optional future topology only if explicitly selected. Because there is no login, only fictional public test data is allowed. Authentication, ownership columns, least-privilege runtime role, RLS, retention, and authorization tests are blockers before real personal data.
 
 ## Verification state
-Local static, PostgreSQL integration, failure-state, browser, and production-dependency checks pass. Supabase migrations applied and checksum-replayed successfully through a TLS-required direct pool connection; remote counts, aggregates, cards, and query plans passed. Vercel stores the same owner-approved direct pool value as encrypted server-only `DATABASE_URL` for Production and Preview. Deployed runtime verification remains pending.
+Local static, PostgreSQL integration, failure-state, browser, and production-dependency checks pass. Supabase migrations applied and checksum-replayed successfully through a TLS-required direct/session pool connection; remote counts, aggregates, cards, and query plans passed. Vercel stores the same owner-approved value as encrypted server-only `DATABASE_URL` for Production and Preview. Live root/health, headers, expected data, desktop/mobile layouts, console, and secret-absence checks passed.
 
 Canonical reports: `docs/security.md`, `docs/database-review.md`, and `docs/release-gate.md`.
