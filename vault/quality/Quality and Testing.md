@@ -1,33 +1,30 @@
 # Quality and Testing
 
 Up: [[00 Subtrack Technical Knowledge Map]]
-Related: [[../product/Product and Scope]], [[../architecture/UI and Design System]], [[../architecture/Security and Privacy]], [[../operations/Deployment and Operations]]
+Related: [[../product/Product and Scope]], [[../architecture/Data Architecture]], [[../architecture/UI and Design System]], [[../architecture/Security and Privacy]], [[../operations/Deployment and Operations]]
 
-## Delivery gates
-1. Requirements, architecture, security baseline, and design accepted.
-2. Full-stack implementation runs typecheck, lint, and build.
-3. Tech lead reviews actual diff and dependency behavior.
-4. QA runs browser matrix; every defect returns to implementation, is fixed, and is retested.
-5. Security and release-readiness evidence gates deployment.
+## Gate sequence
+Architecture/security/design → DBA schema/query review → implementation → PostgreSQL integration → production-runtime browser QA → tech-lead/security/release review → Supabase migration → Vercel smoke verification.
 
-## Automated matrix
-Playwright runs desktop Chromium and Pixel 7 profiles. Covered paths:
-- seeded financial metrics and response hardening headers;
-- subscription table presence;
-- search, empty state, and recovery;
-- invalid add form errors;
-- valid add flow, success announcement, total update, and added row;
-- mobile header/sidebar transformation and viewport overflow.
-
-## Latest evidence — 2026-07-30
-- Typecheck: passed.
-- ESLint: passed.
-- Production build: passed; `/` statically prerendered.
-- Playwright: 7 passed, 1 intentional desktop skip.
+## Current local evidence — 2026-07-30
+- TypeScript and ESLint: passed.
+- Next.js standalone production build: passed; `/` and `/api/health` are dynamic.
+- PGlite PostgreSQL integration: 5 passed (migration replay, constraints, aggregates, current/history query, indexes).
+- Migration runner: first run applied 2; second run checksum-skipped 2.
+- Playwright production runtime: 7 passed, 1 intentional desktop skip using one worker due the PGlite socket shim’s test-only concurrency limit.
+- Manual desktop review: 4 cards, 6 bars, no controls, no overflow, zero console errors.
+- Database-unavailable behavior: root generic state 200, health 503, no `DATABASE_URL` disclosure.
+- Dockerfile lint and Compose YAML parse: passed. Docker execution unavailable because this host has no Docker binary.
 - Production dependency audit: zero vulnerabilities.
-- Production browser console: zero messages and errors.
+- Supabase direct-pool migration: 2 applied, then 2 checksum-skipped.
+- Supabase remote DBA verification: TLS-required connection, expected counts/aggregates/cards, and index-bearing plan nodes passed.
+- Supabase-backed standalone Playwright rerun: 7 passed, 1 intentional desktop skip.
 
-## Defect loop record
-`QA-ENV-001`: E2E originally reached a legacy IPv4 listener via `127.0.0.1`. Full-stack analysis identified hostname/listener divergence; configuration changed to `localhost`, report directories were separated, and the full suite passed. No reproducible product defects remained.
+## Defect loop
+- `DB-001`: unnecessary pgcrypto extension blocked embedded PostgreSQL → removed; modern PostgreSQL core UUID function retained; DB tests passed.
+- `UI-001`: JSX inside fetch try/catch violated React lint → separated data load and rendering; lint passed.
+- `QA-001`: development React CSP eval warnings → E2E moved to standalone production runtime.
+- `QA-002`: POSIX environment assignment failed under Windows Playwright → added cross-env.
+- `QA-003`: parallel E2E saturated PGlite socket shim → serialized this test environment; complete suite passed. Application pooling was not weakened.
 
-Detailed evidence: `docs/test-plan.md`, `docs/qa-report.md`, and `docs/code-review.md`.
+Remote Supabase/Vercel evidence is still required for final release.

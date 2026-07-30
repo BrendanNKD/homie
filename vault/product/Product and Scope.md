@@ -1,24 +1,19 @@
 # Product and Scope
 
 Up: [[00 Subtrack Technical Knowledge Map]]
-Related: [[../architecture/System Architecture]], [[../architecture/UI and Design System]], [[../quality/Quality and Testing]]
+Related: [[../architecture/System Architecture]], [[../architecture/Data Architecture]], [[../architecture/UI and Design System]], [[../quality/Quality and Testing]]
 
-## Product intent
-Subtrack helps an individual understand recurring personal spending, upcoming renewals, and reminder readiness from one no-login dashboard. Every record is fictional and the application is a public demonstration, not a durable financial system.
+## Outcome
+Give an anonymous demo visitor a calm, read-only view of recurring subscription costs backed by fictional PostgreSQL records.
 
-## MVP capabilities
-- **FR-1:** Monthly spend, annual forecast, active-plan count, and review opportunity.
-- **FR-2:** Six-month visual trend and category allocation.
-- **FR-3:** Subscription inventory with cadence, price, category, payment label, status, and renewal date.
-- **FR-4:** Chronological renewal rail and demo reminder status.
-- **FR-5:** Search, category filter, no-results recovery, and validated in-memory add flow.
-- **FR-6:** Accessible responsive experience from 360px through desktop.
+## Exactly two product areas
+1. **Spending overview** — current calendar-month charges, all recorded charges, and a six-month monthly-charge graph.
+2. **Subscription information** — cards showing service, start date, subscribed duration, current price/cadence, current-price effective date, and previous prices when present.
 
-## Explicit exclusions
-Login, account creation, database, API, browser persistence, real reminders, email/push delivery, payment integrations, bank syncing, cancellation, multi-user tenancy, analytics, and currency conversion.
+## Runtime behavior
+Data comes from PostgreSQL through the Next.js server. A database failure renders a generic unavailable state rather than stale or embedded fallback data.
 
-## Data classification
-All bundled records, names, prices, payment suffixes, dates, and user identity labels are fictional demo data. The application collects and transmits no personal data.
+## Exclusions
+Login, tenant ownership, create/edit/delete UI, reminders, renewals calendar, payment integrations, notifications, analytics, currency conversion, and real personal data.
 
-## Acceptance source
-Canonical requirements: `docs/product-spec.md`. Design acceptance: `docs/design-spec.md`. QA traceability: `docs/test-plan.md` and `docs/qa-report.md`.
+Canonical specification: `docs/product-spec.md`.

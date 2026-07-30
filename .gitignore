@@ -6,6 +6,7 @@ test-results
 playwright-report
 *.log
 *.tsbuildinfo
+.pglite*
 .DS_Store
 .env*
 !.env.example

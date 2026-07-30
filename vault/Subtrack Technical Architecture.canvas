@@ -8,6 +8,7 @@
     {"id":"design0000000001","type":"file","file":"architecture/UI and Design System.md","x":1030,"y":-360,"width":390,"height":280,"color":"6"},
     {"id":"security00000001","type":"file","file":"architecture/Security and Privacy.md","x":-930,"y":310,"width":400,"height":300,"color":"1"},
     {"id":"quality000000001","type":"file","file":"quality/Quality and Testing.md","x":-430,"y":430,"width":410,"height":300,"color":"2"},
+    {"id":"data000000000001","type":"file","file":"architecture/Data Architecture.md","x":530,"y":0,"width":410,"height":320,"color":"1"},
     {"id":"ops0000000000001","type":"file","file":"operations/Deployment and Operations.md","x":530,"y":430,"width":410,"height":300,"color":"5"},
     {"id":"decisions0000001","type":"file","file":"decisions/Architecture Decisions.md","x":1030,"y":310,"width":390,"height":300,"color":"3"}
   ],
@@ -27,6 +28,10 @@
     {"id":"edge000000000013","fromNode":"root000000000001","fromSide":"bottom","toNode":"ops0000000000001","toSide":"top","label":"deployed through"},
     {"id":"edge000000000014","fromNode":"decisions0000001","fromSide":"left","toNode":"ops0000000000001","toSide":"right","label":"governs"},
     {"id":"edge000000000015","fromNode":"decisions0000001","fromSide":"top","toNode":"design0000000001","toSide":"bottom","label":"records"},
-    {"id":"edge000000000016","fromNode":"root000000000001","fromSide":"right","toNode":"decisions0000001","toSide":"left","label":"explained by"}
+    {"id":"edge000000000016","fromNode":"root000000000001","fromSide":"right","toNode":"decisions0000001","toSide":"left","label":"explained by"},
+    {"id":"edge000000000017","fromNode":"root000000000001","fromSide":"right","toNode":"data000000000001","toSide":"left","label":"persists through"},
+    {"id":"edge000000000018","fromNode":"data000000000001","fromSide":"top","toNode":"components0000001","toSide":"bottom","label":"serves"},
+    {"id":"edge000000000019","fromNode":"data000000000001","fromSide":"left","toNode":"security00000001","toSide":"right","label":"protected by"},
+    {"id":"edge000000000020","fromNode":"data000000000001","fromSide":"bottom","toNode":"ops0000000000001","toSide":"top","label":"operated by"}
   ]
 }

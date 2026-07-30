@@ -1,42 +1,43 @@
 # System Architecture
 
 Up: [[00 Subtrack Technical Knowledge Map]]
-Related: [[Technology Stack]], [[Components and Data Flow]], [[Security and Privacy]], [[../operations/Deployment and Operations]]
+Related: [[Technology Stack]], [[Data Architecture]], [[Components and Data Flow]], [[Security and Privacy]], [[../operations/Deployment and Operations]]
 
 ## Context
-**Actor:** Anonymous demo visitor using an evergreen browser.
-**System:** Public Subtrack web dashboard.
-**External systems:** Vercel serves the production artifact. No application-time API, identity provider, database, notification service, analytics endpoint, or payment platform exists.
+**Actor:** Anonymous demo visitor.
+**System:** Public, read-only Subtrack web dashboard.
+**External systems:** Supabase PostgreSQL for deployed test data and Vercel for the Next.js runtime. Local development uses Docker Compose PostgreSQL.
 
-## Container view
-1. **Next.js App Router application** — produces a statically prerendered `/` route and response metadata/headers.
-2. **React client dashboard** — owns all interactive state and derived calculations after hydration.
-3. **CSS design system** — owns visual tokens, layout, responsive transformations, focus states, and reduced-motion behavior.
-4. **Playwright suite** — release-time browser validation only; not part of runtime.
+## Containers
+1. **Next.js standalone server** — dynamic `/`, health endpoint, hardening headers, database boundary, and typed view model.
+2. **Presentational React/CSS UI** — server-rendered spending overview and subscription cards with no mutation controls.
+3. **PostgreSQL 17/Supabase PostgreSQL** — subscriptions, effective-dated prices, auditable charges, constraints, and indexes.
+4. **Migration runner** — checksum-tracked application of ordered SQL files.
+5. **Quality system** — PGlite PostgreSQL integration, Playwright production-runtime E2E, static gates, and manual browser review.
 
-## Runtime boundary
+## Runtime flow
 ```mermaid
 sequenceDiagram
   participant B as Browser
-  participant V as Vercel Edge/CDN
-  participant P as Static Next.js Page
-  B->>V: GET /
-  V-->>B: HTML + JS + CSS + hardening headers
-  B->>P: Hydrate dashboard
-  P->>P: Initialize fictional records in memory
-  B->>P: Search/filter/add demo item
-  P->>P: Validate and derive totals
-  P-->>B: Render updated local view
+  participant N as Next.js server
+  participant D as PostgreSQL/Supabase
+  B->>N: GET /
+  N->>D: spending aggregate query
+  N->>D: bounded subscription/history query
+  D-->>N: consistent transaction snapshot
+  N-->>B: HTML + CSS + hardening headers
+  alt database unavailable
+    N-->>B: generic unavailable page
+    B->>N: GET /api/health
+    N-->>B: 503 unavailable
+  end
 ```
 
 ## Quality attributes
-- **Privacy:** no collected or durable user data.
-- **Performance:** static route, no remote data waterfall, no image/font dependency.
-- **Availability:** limited to Vercel static delivery; no stateful service failure modes.
-- **Accessibility:** semantic landmarks, native controls/dialog, live region, responsive table, visible focus.
-- **Maintainability:** strict typed model, one primary bounded client component, centralized tokens, executable acceptance tests.
-
-## Failure modes
-Invalid input remains in the modal with field-level errors. Empty filtering provides recovery. Refresh resets additions by design. JavaScript-disabled interaction is unsupported for the MVP.
+- **Integrity:** decimal money, recorded-charge ledger, effective dates, checks, foreign keys, uniqueness.
+- **Privacy:** fictional public test data only; no browser database credential.
+- **Availability:** explicit failure state and health check; Supabase and pooled connection become runtime dependencies.
+- **Performance:** two bounded reads, indexed access paths, one conservative connection per server instance.
+- **Portability:** same SQL/data contract under Compose PostgreSQL and Supabase.
 
 Canonical assessment: `docs/architecture.md`.

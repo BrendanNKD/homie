@@ -1,28 +1,16 @@
-# Security review and release gate
+# Release readiness — database-backed Subtrack
 
-Reviewed: 2026-07-30T08:01:04Z
-Security gate: **Pass for no-login static demo**
-Release classification: **Ready for the owner-approved feature-branch push and Vercel demo deployment**
+Date: 2026-07-30
+Decision: **READY for feature-branch push and Vercel production deployment.**
 
-## Verified controls
-- No API routes, server actions, authentication, database, persistence, analytics, cookies, external requests, or environment secrets.
-- No matches found during source review for unsafe HTML rendering, `eval`, local storage, application fetch calls, or secret-backed environment access.
-- Form fields constrain length, numeric range, billing options, category options, and date presence; React renders input as text.
-- Production response returned HTTP 200 with CSP, strict referrer policy, `nosniff`, `DENY` framing, and restricted permissions policy.
-- Production browser console returned zero messages and zero JavaScript errors.
-- `npm audit --omit=dev --audit-level=high`: zero vulnerabilities.
+## Passed gates
+Requirements/architecture/design, DBA schema/query review, TypeScript, lint, PostgreSQL integration, local and Supabase migration replay/checksum, Supabase remote counts/aggregates/query plans, production build, Supabase-backed production-runtime E2E, manual desktop review, generic failure state, production dependency audit, Dockerfile lint, Compose parse, security review, Vercel encrypted environment configuration, and knowledge-graph validation pass.
 
-## Development tooling advisory
-The complete audit reports nine high-severity DoS advisories in ESLint/minimatch development tooling. Compatible automated remediation is not currently available: ESLint 10 breaks the current React plugin, and forcing brace-expansion 5.0.8 breaks the older minimatch API. These packages are not in the production dependency graph or browser bundle.
+## Remaining deployment evidence
+Push the feature branch, deploy Vercel production, and verify root/health 200, expected database values, headers, responsive rendering, browser console, and secret absence. Docker is absent on this host, so Compose runtime evidence remains documented local-operations debt but does not block the Supabase/Vercel demo.
 
-## Residual risk
-- CSP permits inline scripts/styles for Next.js compatibility. There is no user-controlled HTML sink or remote content in this MVP.
-- In-memory demo additions are intentionally non-durable.
-- Real accounts, notifications, and persistence require a new threat model before implementation.
+## Security status
+No public write path, browser DB SDK, user data, or committed secret exists. Runtime reads are static/bounded and server-only. Production dependency audit reports zero vulnerabilities. Release remains blocked if any remote response/log exposes a connection detail or if health/data verification fails.
 
-## Deployment verification
-- Vercel production alias: https://subtrack-fawn.vercel.app
-- Verified at 2026-07-30T08:10:26Z: HTTP 200, static cache hit, HSTS, configured CSP/hardening headers, dashboard render, functional add-dialog opening, and zero browser console/JavaScript errors.
-
-## Rollback
-Revert the feature deployment to the previous Vercel deployment or remove the feature branch. No data migration or durable state exists.
+## Deployment and rollback
+After Supabase migration and Vercel secret configuration, deploy with Vercel CLI and verify root/health 200, expected DB values, headers, console, and secret absence. Roll back the application by promoting the prior Vercel deployment. Preserve applied migration checksums and use forward-fix SQL; destructive database rollback requires explicit owner approval.

@@ -1,29 +1,24 @@
 # Security and Privacy
 
 Up: [[00 Subtrack Technical Knowledge Map]]
-Related: [[System Architecture]], [[Components and Data Flow]], [[../quality/Quality and Testing]], [[../operations/Deployment and Operations]]
+Related: [[System Architecture]], [[Data Architecture]], [[Components and Data Flow]], [[../quality/Quality and Testing]], [[../operations/Deployment and Operations]]
 
 ## Assets and boundaries
-Protect visitor privacy, application integrity, source/deployment provenance, and availability. Untrusted boundaries are browser form input, package dependencies, Git transport, and Vercel delivery.
+Protect the server-only database credential, fictional test-data integrity, migration provenance, deployment availability, and visitor privacy. Boundary: browser → Vercel Next.js → pooled PostgreSQL/Supabase.
 
-## Runtime controls
-- Zero authentication or authorization surface because no account exists.
-- Zero backend/API/database/persistence/analytics/third-party request surface.
-- React text rendering only; no unsafe HTML sink.
-- Controlled option sets, name length, positive bounded price, and required renewal date.
-- No secrets or environment variables required.
-- Static page with no user-data logs.
+## Controls
+- `DATABASE_URL` is server-only, ignored locally, encrypted in Vercel, and never named `NEXT_PUBLIC_*`.
+- No browser database SDK, public mutation route, or visitor-derived SQL parameter exists.
+- Static SQL runs inside a read transaction; cards are bounded to 24 and stably ordered.
+- Runtime pool uses `max: 1`, prepared statements disabled, and finite connect/idle/lifetime limits.
+- PostgreSQL constraints, foreign keys, uniqueness, and indexes protect integrity.
+- Generic UI/health responses omit connection details and raw database errors.
+- CSP, frame denial, MIME-sniff denial, restricted permissions/referrers, HTTPS, and HSTS remain release controls.
 
-## Response hardening
-CSP limits default, base, form, frame, image, font, script, style, connection, and object sources. Additional headers deny framing and MIME sniffing, restrict referrers, and disable camera, microphone, geolocation, and payment APIs.
+## Supabase posture
+Vercel should use the transaction-pooler URL with TLS. Migrations use an owner-supplied direct/session URL. Because there is no login, only fictional public test data is allowed. Authentication, ownership columns, least-privilege runtime role, RLS, retention, and authorization tests are blockers before real personal data.
 
-## Verification
-- Production HTTP 200 and all configured headers observed on 2026-07-30.
-- Production browser console had zero messages/errors.
-- Production dependency audit had zero vulnerabilities.
-- Full source and configuration review found no high/critical runtime issue.
+## Verification state
+Local static, PostgreSQL integration, failure-state, browser, and production-dependency checks pass. Supabase migrations applied and checksum-replayed successfully through a TLS-required direct pool connection; remote counts, aggregates, cards, and query plans passed. Vercel stores the same owner-approved direct pool value as encrypted server-only `DATABASE_URL` for Production and Preview. Deployed runtime verification remains pending.
 
-## Residual risks
-Next.js compatibility requires inline script/style allowances. Development-only lint tooling has a known DoS advisory that is absent from the production graph. Real identity, durable data, notifications, and payments are future trust boundaries and must not reuse this MVP gate without a new threat model.
-
-Canonical reports: `docs/security.md` and `docs/release-gate.md`.
+Canonical reports: `docs/security.md`, `docs/database-review.md`, and `docs/release-gate.md`.
