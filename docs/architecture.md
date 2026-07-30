@@ -1,27 +1,40 @@
-# Solution architecture
+# Database-backed solution architecture
 
 ## Decision
-Build a frontend-only Next.js 16 App Router application using React 19, strict TypeScript, and component-scoped plain CSS via a single global design system. Deploy as a Vercel production build.
+Use Next.js server rendering with the lightweight `postgres` driver. The server reads PostgreSQL through `DATABASE_URL`; local Compose points to its `db` service and Vercel points to the owner-approved Supabase direct/session pool endpoint. The browser receives typed display data, never credentials or a direct database client.
 
-## Components
-- `app/layout.tsx`: metadata and application shell.
-- `app/page.tsx`: server entry that renders the dashboard.
-- `components/subscription-dashboard.tsx`: interactive client state, derived financial metrics, search/filter, and add dialog.
-- `app/globals.css`: tokens, layout, responsive states, accessibility, and print/reduced-motion rules.
+## Runtime components
+1. `src/app/page.tsx` — dynamic server route and explicit unavailable state.
+2. `src/lib/db/client.ts` — server-only, lazy pooled connection with `max: 1`, TLS required remotely, and prepared statements disabled for pooled-endpoint compatibility.
+3. `src/lib/db/queries.ts` — bounded aggregate and subscription-history queries.
+4. `src/components/subscription-dashboard.tsx` — two-area presentational UI.
+5. `database/migrations/*.sql` — authoritative schema and seed data.
+6. `compose.yaml` and `Dockerfile` — local app/PostgreSQL topology.
 
-## Data flow and trust boundaries
-Fictional seed records are imported into client state. Form input is constrained and validated, converted to typed values, and rendered as React text. There are no network calls, server actions, secrets, cookies, storage, or external integrations.
+## Data flow
+```mermaid
+flowchart LR
+  B[Browser] --> N[Next.js server route]
+  N --> Q[Bounded read queries]
+  Q --> P[(PostgreSQL)]
+  P -. local .-> D[Docker Compose db]
+  P -. deployed .-> S[Supabase test project]
+  N --> V[Typed view model]
+  V --> B
+```
 
-## Alternatives considered
-1. **Database/API:** Rejected for MVP—adds privacy, auth, cost, and operations without helping a dummy-data demo.
-2. **Local storage:** Rejected—would imply persistence and add stale/untrusted state handling to the demo.
-3. **Chart library:** Rejected—CSS/SVG visualization is enough and reduces bundle and supply-chain surface.
+## Schema
+- `subscriptions`: identity, display metadata, cadence, start/end dates, active status.
+- `subscription_price_history`: effective-dated decimal prices and currency; unique per subscription/date.
+- `subscription_charges`: recorded billed amounts and dates; unique per subscription/date.
 
-## Quality attributes
-- Security/privacy: zero collected data and restrictive headers.
-- Accessibility: semantic landmarks/table, dialog semantics, labels, focus states, status messages.
-- Performance: static shell, no runtime API, no image payload, minimal dependencies.
-- Operability: Vercel build only; rollback is previous Vercel deployment/Git commit.
+## Query strategy
+One aggregate query emits six months plus current/all-time totals. One bounded query emits active subscriptions and JSON-aggregated price history. Indexes support active ordering, effective-price lookup, and month/foreign-key charge scans.
 
-## Failure modes
-Invalid form data remains local with field errors. Empty filters show a recovery state. JavaScript-disabled users see the static shell but not interactions; acceptable for this MVP.
+## Failure and rollback
+Database connection/query failure is caught at the server boundary and renders a generic unavailable panel. Migrations are additive create/seed operations; rollback for this test-data MVP is dropping the three app tables in reverse dependency order after explicit DBA approval.
+
+## Alternatives rejected
+- Browser Supabase client: duplicates local plain-Postgres behavior poorly and exposes a public data API.
+- ORM: unnecessary abstraction for three stable tables and two reviewed SQL reads.
+- Derived spend from price cadence: less auditable than explicit charge records.

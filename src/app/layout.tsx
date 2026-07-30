@@ -2,14 +2,14 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Subtrack — Your subscriptions, made simple",
-  description: "A clean personal dashboard for recurring spend, renewals, and reminders.",
+  title: "Subtrack — Subscription spending, clearly",
+  description: "A minimal view of monthly spending, total charges, subscription age, and price history.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f4f1e8",
+  themeColor: "#f2efe6",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

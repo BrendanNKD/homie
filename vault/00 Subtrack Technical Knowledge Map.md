@@ -1,39 +1,40 @@
 # Subtrack Technical Knowledge Map
 
 > [!summary] Central engineering index
-> Open `Subtrack Technical Architecture.canvas` for the visual graph. Every technical node links back here and to its implementation evidence.
+> Open `Subtrack Technical Architecture.canvas` for the visual graph. Every technical node links back here and to executable evidence.
 
-## Product and boundaries
-- [[product/Product and Scope|Product and Scope]] — problem, user, MVP capabilities, exclusions, and requirements.
-- [[architecture/System Architecture|System Architecture]] — context, containers, boundaries, quality attributes, and failure modes.
-- [[architecture/Technology Stack|Technology Stack]] — exact frameworks, versions, package manager, and rationale.
+## Product and architecture
+- [[product/Product and Scope|Product and Scope]] — minimal read-only product contract and exclusions.
+- [[architecture/System Architecture|System Architecture]] — browser, Next.js, PostgreSQL, Docker, Supabase, and Vercel boundaries.
+- [[architecture/Technology Stack|Technology Stack]] — frameworks, database driver, test infrastructure, and operations tooling.
+- [[architecture/Data Architecture|Data Architecture]] — schema, constraints, indexes, migrations, aggregates, and DBA ownership.
 
-## Implementation
-- [[architecture/Components and Data Flow|Components and Data Flow]] — runtime component map, state, calculations, and interaction flow.
-- [[architecture/UI and Design System|UI and Design System]] — information architecture, tokens, responsive breakpoints, accessibility.
-- [[architecture/Security and Privacy|Security and Privacy]] — threat model, headers, input handling, dependency posture, residual risks.
+## Implementation and controls
+- [[architecture/Components and Data Flow|Components and Data Flow]] — server-rendered query/data path and failure handling.
+- [[architecture/UI and Design System|UI and Design System]] — the two-area information architecture, visual tokens, responsive behavior, and accessibility.
+- [[architecture/Security and Privacy|Security and Privacy]] — server-only secret, read-only public surface, threat model, and future RLS trigger.
 
 ## Delivery and evidence
-- [[quality/Quality and Testing|Quality and Testing]] — review workflow, automated matrix, defect loop, and latest evidence.
-- [[operations/Deployment and Operations|Deployment and Operations]] — Git/Vercel topology, build, observability, rollback, and current deployment state.
+- [[quality/Quality and Testing|Quality and Testing]] — migration, query, browser, failure-state, and release evidence.
+- [[operations/Deployment and Operations|Deployment and Operations]] — Compose, Supabase, Vercel, health, migration, rollback, and secret procedures.
 - [[decisions/Architecture Decisions|Architecture Decisions]] — accepted decisions, alternatives, consequences, and future triggers.
 
 ## Source-of-truth hierarchy
-1. Executable repository source and lockfile.
+1. Executable source, migrations, Compose file, and lockfile.
 2. Accepted specifications and gate reports under `docs/`.
 3. This vault as the navigable technical model.
 
 ## Current architecture at a glance
 ```mermaid
 flowchart LR
-  V[Visitor browser] --> N[Next.js static page]
-  N --> D[React dashboard]
-  D --> S[In-memory subscription state]
-  S --> M[Derived spend metrics]
-  S --> R[Renewal and reminder views]
-  S --> F[Search, filter, add-demo flow]
-  G[Git feature branch] --> VC[Vercel build]
-  VC --> N
+  B[Anonymous browser] --> N[Next.js dynamic server route]
+  N --> Q[Two bounded read queries]
+  Q --> P[(PostgreSQL)]
+  P -. local .-> C[Docker Compose PostgreSQL 17]
+  P -. deployed .-> S[Supabase test project]
+  N --> U[Spending graph + subscription cards]
+  G[Git feature branch] --> V[Vercel build]
+  V --> N
 ```
 
-Last consolidated: 2026-07-30.
+Last consolidated: 2026-07-30. Supabase schema/data, the owner-approved direct/session pool topology, encrypted Vercel environment configuration, and production deployment are verified in [[operations/Deployment and Operations]].

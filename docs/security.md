@@ -1,19 +1,19 @@
-# MVP security baseline
+# Database and Supabase security baseline
 
-## Threat model
-Assets are application integrity, visitor privacy, and deployment provenance. Entry points are static navigation and an in-browser form. The browser, form input, package supply chain, Git remote, and deployment platform are trust boundaries.
+## Trust boundaries
+Untrusted visitor → Vercel/Next.js → server-only PostgreSQL driver → local PostgreSQL or Supabase. All displayed records are fictional public test data.
 
-## Controls
-- No authentication, backend, API routes, persistence, cookies, analytics, or secrets.
-- React text rendering only; no `dangerouslySetInnerHTML`.
-- Length/type/range constraints and submit-time validation on demo input.
-- Restrictive Content Security Policy and common browser hardening headers in `next.config.ts`.
-- `X-Frame-Options: DENY`, `nosniff`, strict referrer policy, limited permissions policy.
-- Dependency lockfile committed; production audit and build required before release.
-- No sensitive values in source, logs, Vercel config, or Git metadata.
+## Required controls
+- `DATABASE_URL` is server-only, ignored locally, configured as encrypted Vercel environment data, and never prefixed `NEXT_PUBLIC_`.
+- No database writes or API mutation routes are exposed to visitors.
+- SQL is static; there is no visitor input in database queries.
+- Runtime connection count is limited, TLS is required remotely, and prepared statements are disabled for pooled-endpoint compatibility.
+- Database constraints enforce positive prices/charges, cadence, currency format, valid date ranges, uniqueness, and referential integrity.
+- Production uses TLS through the Supabase connection URL and existing browser hardening headers.
+- Errors are logged only as generic operational codes; connection strings and raw database errors are not sent to the browser.
 
-## Residual risk
-The demo does not provide real account security or durable reminders. A future persistence/auth phase requires a new threat model covering identity, authorization, encryption, deletion, notification abuse, rate limiting, and tenant isolation.
+## Supabase controls
+Use the owner-approved direct/session pool URL for Vercel runtime and deliberate migrations. A transaction pooler remains an optional future topology if the owner chooses it and concurrency requires it. The current no-login MVP must contain fictional test data only. A future authenticated product requires tenant ownership, RLS, least-privilege runtime credentials, retention/deletion policy, and authorization tests.
 
-## Gate
-Release fails for a high/critical production dependency advisory, leaked secret, unsafe HTML sink, unexpected network endpoint, or absent security headers.
+## Release blockers
+Missing database secret, failed migration, exposed credential, public write path, unbounded query, absent constraints/indexes, high/critical production advisory, or raw database error disclosure.
