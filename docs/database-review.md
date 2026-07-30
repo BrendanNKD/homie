@@ -1,34 +1,29 @@
-# DBA review — database-backed Subtrack MVP
+# DBA review — authenticated Subtrack
 
 Date: 2026-07-30
 Reviewer role: `database_administrator`
-Gate: **Pass — local and Supabase schema/query gates passed.**
+Gate: **PASS — local, Supabase migration, integrity, and plan gates passed.**
 
 ## Reviewed
-- `database/migrations/001_schema.sql`
-- `database/migrations/002_seed_test_data.sql`
-- `scripts/migrate.mjs`
-- `src/lib/db/client.ts`, `query-text.ts`, `queries.ts`, and `types.ts`
-- `compose.yaml`, `.env.example`, Supabase/Vercel design, and database tests
+- Immutable migrations 001–003 and SHA-256 ledger behavior.
+- Subscription, effective-price, charge, and login-throttle schema/constraints/indexes.
+- Authenticated create/update/remove transactions and parameterized SQL.
+- Derived recurring-commitment and bounded subscription/history reads.
+- Supabase direct/session pool TLS policy, conservative connection settings, replay, and recovery.
 
 ## Findings
-No local blocker remains. Three normalized tables separate subscription identity, effective-dated prices, and auditable charges. Money is `numeric(12,2)`; currency, cadence, positive values, dates, activity/end state, uniqueness, and referential integrity are constrained. Four supporting indexes cover active stable ordering, latest-price lookup, charge-month scans, and subscription charge history.
+Migration 003 targets only known fictional UUIDs, cascades dependent data, and creates constrained HMAC throttle persistence with an `updated_at` cleanup index. A regression test proves unrelated subscriptions survive. Point-in-time prices use unique `(subscription_id, effective_from)` rows; same-date changes correct that point and later dates append history atomically. Removal intentionally deletes dependent history; ending preserves it.
 
-Reads execute in one read-only transaction. The spending query emits six ordered months including zeros plus current/all-time totals. The subscription query uses one bounded aggregate read (`LIMIT 24`) with latest and prior prices and no N+1 access. SQL is static and receives no visitor input.
-
-The migration runner records SHA-256 checksums and blocks changed applied files. First local socket-backed PostgreSQL run applied 2 migrations; the second skipped both by matching checksum. Raw Docker initialization uses the same ordered transaction-wrapped migrations.
+The six-month query derives monthly-equivalent commitments from the price effective in each month. Current commitment is the current month; annual projection is current × 12. Subscription/history output is bounded and avoids N+1. Empty-state sequential scans are expected on a zero-row release dataset; reviewed plans retain indexed access nodes for relevant paths.
 
 ## Evidence
-- PGlite PostgreSQL suite: 5/5 passed.
-- Idempotent seed counts: 4 subscriptions, 6 price rows, 29 charges.
-- July 2026 charge aggregate: `$37.97`; all recorded charges: `$587.73`.
-- Invalid negative price, invalid cadence, and duplicate effective-date writes were rejected.
-- Expected index catalog entries were present.
+- Unit/domain 5/5 and PGlite database 9/9 passed.
+- Migration cleanup exactness, unrelated-row preservation, constraints, historical effective prices, bounded reads, and indexes passed.
+- Windows CRLF checkout hashes canonicalize to the immutable LF ledger; regression covers LF/CRLF/CR.
+- Supabase replay skips migrations 001, 002, and 003 by matching checksum.
+- Remote state: 0 subscriptions, 0 prices, 0 charges, 3 migration-ledger rows; throttle table/index present; six zero months, zero totals/cards.
+- postgres.js requires TLS remotely, uses `max: 1`, and disables prepared statements for pool compatibility.
+- Production QA create/update/remove completed and targeted cleanup verified zero release-test rows.
 
-## Supabase evidence
-Applied both migrations to the owner’s Supabase test project through the direct pool connection with TLS required; a second run checksum-skipped both. Remote verification passed: 4 subscriptions, 6 price rows, 29 charges, 2 migration-ledger rows, 6 spending months, `$37.97` current-month spend, `$587.73` total spend, and 4 cards. Safe `EXPLAIN (FORMAT JSON)` summaries included bitmap/index scans for spending and index scans/limit for subscription history.
-
-Vercel runtime uses the same direct pool secret as encrypted server-only `DATABASE_URL` for Production and Preview, per owner instruction. No connection value was printed or committed.
-
-## Recovery
-The current dataset is fictional and can be rebuilt from migrations. Use forward-fix migrations. A destructive rollback requires explicit owner approval. Real data requires configured backups and tested restore before scope expansion.
+## Recovery and residual risk
+Migration 003 is forward-only; do not recreate fictional rows in production. Application rollback promotes a prior Vercel deployment. Real owner data requires Supabase backup/restore operations. Permanent removal sacrifices application-level audit history and should be revisited if retention requirements emerge. A second user is blocked until ownership scoping and authorization redesign.

@@ -11,17 +11,22 @@
     "build": "next build",
     "start": "next start",
     "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
-    "test:db": "tsx --test tests/database/schema.test.ts",
-    "test:e2e": "npm run build && playwright test",
+    "test:db": "tsx --test tests/database/schema.test.ts tests/database/authenticated-management.test.ts",
+    "test:unit": "tsx --test tests/auth/*.test.ts tests/domain/*.test.ts",
+    "test:e2e:prepare": "node scripts/prepare-e2e-env.mjs",
+    "test:e2e": "npm run build && node --env-file=.env.e2e.local ./node_modules/@playwright/test/cli.js test",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "next": "16.2.12",
+    "next-auth": "^4.24.15",
     "postgres": "^3.4.9",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.4",

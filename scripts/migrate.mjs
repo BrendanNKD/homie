@@ -3,6 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import postgres from "postgres";
+import { canonicalMigrationContent } from "./lib/migration-content.mjs";
 
 const databaseUrl = process.env.DIRECT_URL ?? process.env.DATABASE_URL;
 if (!databaseUrl) {
@@ -41,7 +42,10 @@ try {
     .sort();
 
   for (const filename of files) {
-    const migration = await readFile(path.join(migrationsDirectory, filename), "utf8");
+    const source = await readFile(path.join(migrationsDirectory, filename), "utf8");
+    // Git stores migrations with LF. Canonicalize checkout line endings so Windows
+    // worktrees compare to the same immutable checksum recorded by other hosts.
+    const migration = canonicalMigrationContent(source);
     const checksum = createHash("sha256").update(migration).digest("hex");
     const [applied] = await sql`
       SELECT checksum FROM subtrack_migrations WHERE filename = ${filename}

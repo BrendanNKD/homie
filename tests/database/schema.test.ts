@@ -51,7 +51,7 @@ test("database constraints reject invalid money and cadence", async () => {
   `));
 });
 
-test("spending query returns six ordered months and auditable totals", async () => {
+test("derived commitment query returns six ordered months and auditable projections", async () => {
   const result = await database.query<{
     month_start: string;
     amount: string;
@@ -62,9 +62,9 @@ test("spending query returns six ordered months and auditable totals", async () 
 
   assert.equal(result.rows.length, 6);
   assert.equal(result.rows.at(-1)?.month_start, "2026-07-01");
-  assert.equal(Number(result.rows.at(-1)?.amount), 37.97);
-  assert.equal(Number(result.rows[0]?.current_month_spend), 37.97);
-  assert.ok(Number(result.rows[0]?.total_spend) > 500);
+  assert.equal(Number(result.rows.at(-1)?.amount), 49.97);
+  assert.equal(Number(result.rows[0]?.current_month_spend), 49.97);
+  assert.equal(Number(result.rows[0]?.total_spend), 599.64);
 });
 
 test("subscription query selects latest prices and bounded history without N+1", async () => {

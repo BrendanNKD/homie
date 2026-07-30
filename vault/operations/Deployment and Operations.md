@@ -6,36 +6,38 @@ Related: [[../architecture/System Architecture]], [[../architecture/Technology S
 ## Topology
 ```mermaid
 flowchart LR
-  W[feature/supabase-dashboard worktree] --> G[GitHub feature branch]
-  G --> V[Vercel Next.js standalone runtime]
-  V --> DP[Supabase direct/session pool]
-  DP --> DB[(Supabase PostgreSQL test project)]
-  DC[Docker Compose app] --> LD[(Local PostgreSQL 17)]
-  M[Ordered migrations] --> LD
-  M --> DB
+  W[feature/authenticated-subscriptions worktree] --> G[GitHub feature branch]
+  G --> V[Vercel Next.js/Auth.js runtime]
+  B[Owner browser] --> V
+  V --> DP[Supabase direct/session pool TLS]
+  DP --> DB[(Supabase PostgreSQL)]
+  M[Checksum migrations] --> DB
+  P[PGlite local QA] --> Q[Unit DB and browser gates]
 ```
 
-## Local operation
-`docker compose up --build` builds the standalone image, waits for healthy PostgreSQL, initializes an empty named volume from `database/migrations`, serves on `127.0.0.1:3000`, and exposes DB locally on `127.0.0.1:5432`. The local password is development-only and must never be reused remotely.
+## Secret procedure
+1. Owner enters `AUTH_USERNAME` and one temporary `AUTH_PASSWORD` only in ignored `.env.local`.
+2. `scripts/secure-auth-env.mjs` trims manual auth whitespace, bcrypt-hashes at cost 12, deletes plaintext, and ensures a random 48-byte session secret without printing values.
+3. Upload `AUTH_USERNAME`, `AUTH_PASSWORD_HASH`, and `NEXTAUTH_SECRET` to Vercel Production as Sensitive; set canonical `NEXTAUTH_URL`.
+4. Keep `DATABASE_URL` encrypted/server-only. Never migrate on normal application startup.
 
-## Supabase/Vercel procedure
-1. Owner supplies the approved direct/session pool URL as `DIRECT_URL` through an ignored `.env.local`—not chat.
-2. Run `npm run db:migrate` against `DIRECT_URL`; rerun to verify checksum skips.
-3. Record remote table/count/query evidence without printing the URL.
-4. Store that same approved value as encrypted Vercel `DATABASE_URL` for Production and Preview.
-5. Deploy production, verify root 200, health 200, live aggregate/card values, headers, console, responsive layouts, and secret absence.
+## Migration procedure
+Run `npm run db:migrate` deliberately using the approved direct/session connection. Applied SQL is immutable. The runner canonicalizes checkout line endings before SHA-256 comparison, applies only new ordered files, and checksum-skips replay.
 
 ## Observability
-`/api/health` performs `SELECT 1` and returns only `ok` or `unavailable`, never details. The root renders a generic unavailable page on database failure. Operational logs use a short error code only.
+`/api/health` performs `SELECT 1` and returns only `ok` or `unavailable`. Protected root access should redirect to `/login` without a session. Application/auth failures are generic and no credentials are logged.
 
 ## Rollback and recovery
-Application rollback promotes the previous Vercel deployment. Schema migrations use forward fixes; never edit an applied checksum. The current dataset is fictional/recreatable from migrations. A destructive table drop requires explicit owner approval. Real data would require Supabase backup and tested restore before release.
+Promote the previous Vercel deployment for application rollback. Migration 003 is forward-only and intentionally removes only known fictional IDs; do not recreate them in production. Preserve owner-entered data through Supabase backup/restore and forward fixes.
 
 ## Supabase evidence — 2026-07-30
-Direct pool migration applied 2 files and checksum-skipped both on replay. TLS-required remote verification passed 4 subscriptions, 6 prices, 29 charges, 2 migration-ledger rows, six spending months, `$37.97` current month, `$587.73` total, 4 cards, and index-bearing plan nodes. Vercel Production and Preview store the direct pool URL as encrypted server-only `DATABASE_URL`.
+All three migrations are recorded and checksum-skip on replay. Verification passes TLS-required client policy, zero subscriptions/prices/charges, three ledger rows, throttle table/index, six zero commitment months, zero totals/cards, and reviewed bounded query plans.
 
-## Production evidence — 2026-07-30T09:52:35Z
-Vercel built the database-backed release and aliased it to `https://subtrack-fawn.vercel.app`. Root and `/api/health` returned 200. Automated desktop/mobile verification passed 4 cards, 6 bars, expected current/total values, required headers, no overflow, no console/page errors, and no database-secret markers. Manual desktop inspection found no clipping or broken styling.
+## Vercel configuration evidence — 2026-07-30
+The linked `subtrack` project stores `AUTH_USERNAME`, `AUTH_PASSWORD_HASH`, and `NEXTAUTH_SECRET` as Sensitive Production variables; `NEXTAUTH_URL` is configured and `DATABASE_URL` remains encrypted. Plaintext `AUTH_PASSWORD` was removed locally after hashing.
+
+## Production deployment evidence — 2026-07-30T12:04:00Z
+Vercel built commit `2a7797dd6ddd981a63e8105a79944996db40f428` and aliased it to `https://subtrack-fawn.vercel.app`. Automated checks pass redirect/login/health/headers, generic invalid-login 401, signed-session authorization, empty state, create/effective-price update/remove, graph/projection refresh, logout, desktop/mobile layout, no unexpected browser errors, non-leakage, and targeted subscription/throttle cleanup.
 
 ## Current state
-The simplified Supabase-backed dashboard is live and verified. Docker Compose runtime execution remains non-blocking operations evidence debt because this host has no Docker binary.
+The authenticated manager is deployed and verified. Automated production checks pass, and the owner confirmed the configured username/password opens the production dashboard. Plaintext remains unavailable to tooling after bcrypt conversion.

@@ -4,7 +4,7 @@ Up: [[00 Subtrack Technical Knowledge Map]]
 Related: [[System Architecture]], [[Components and Data Flow]], [[Security and Privacy]], [[../operations/Deployment and Operations]], [[../quality/Quality and Testing]]
 
 ## Ownership
-The repository-local `database_administrator` agent and `.codex/skills/database-administration/SKILL.md` define the standard DBA gate. `database/migrations` is authoritative.
+The repository-local DBA agent/skill owns the final database gate after code, security, and QA. `database/migrations` is authoritative and applied files are immutable.
 
 ## Entity model
 ```mermaid
@@ -36,19 +36,31 @@ erDiagram
     char currency
     date charged_on
   }
+  auth_login_throttles {
+    char identifier_hash PK
+    integer failure_count
+    timestamptz window_started_at
+    timestamptz blocked_until
+    timestamptz updated_at
+  }
 ```
 
 ## Semantics
-- Charges—not inferred cadence—are the auditable source for current-month, six-month, and all-time spend.
-- Latest effective price on/before today is current; older effective rows become price history.
-- Money uses `numeric(12,2)` and three-letter currency checks.
-- The public MVP reads active rows only and limits cards to 24 with stable ordering.
+- Six graph months derive monthly-equivalent recurring commitments from the price effective in each month: monthly cadence contributes full price and annual cadence contributes price/12.
+- Current commitment is the current graph month; annual projection is current monthly commitment × 12.
+- Latest effective price on/before today is current; prior effective points remain history.
+- Price changes append/correct `(subscription_id, effective_from)` atomically rather than overwriting history.
+- Owner-requested removal cascades dependent prices and charges; ending preserves history.
+- Money remains `numeric(12,2)` with explicit three-letter currency.
 
 ## Integrity and access paths
-Primary/foreign keys, positive money checks, valid cadence/currency/color/date checks, unique subscription/date pairs, and active/end-date consistency protect writes. Partial active-order, effective-price, charge-date, and subscription-charge indexes support current reads.
+Primary/foreign keys, positive money, cadence/currency/color/date checks, unique subscription/effective-date pairs, active/end-date consistency, bounded reads, and indexes protect behavior. Throttle rows store HMAC identifiers only and have a cleanup index.
 
 ## Migration behavior
-`001_schema.sql` creates constraints/indexes; `002_seed_test_data.sql` idempotently upserts fictional data. `scripts/migrate.mjs` records filename/checksum and refuses changed applied migrations. Docker initializes an empty volume from the same ordered files.
+- `001_schema.sql` — base schema, constraints, and indexes.
+- `002_seed_test_data.sql` — immutable fictional seed history.
+- `003_authenticated_management.sql` — targeted fictional-row cleanup and throttle persistence.
+- `scripts/migrate.mjs` canonicalizes LF/CRLF/CR before SHA-256 checksum comparison, records filename/checksum, and refuses altered applied migrations.
 
 ## Recovery
-For the current fictional test dataset, restore is migration replay plus seed. Before real or owner-entered data, require scheduled Supabase backups, tested restore, retention, tenant ownership, and RLS.
+Application rollback can promote a previous deployment, but migration 003 is forward-only. Real owner-entered data requires Supabase backup/restore operations and deliberate recovery rather than seed replay. A second user is blocked until ownership scoping and authorization redesign exist.
