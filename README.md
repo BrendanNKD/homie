@@ -299,7 +299,9 @@ Docker is optional for the validated workflow. Continue with Node.js plus an app
 
 - `AGENTS.md` — repository rules and quality gates
 - `docs/engineering-workflow.md` — evidence-gated delivery workflow
-- `planning/2026-07-30-authenticated-subtrack-session.md` — latest session handoff
+- `planning/README.md` — planning and handoff index
+- `planning/00-entire-chat-agent-handoff.md` — complete recoverable chat task handoff
+- `planning/2026-07-30-authenticated-subtrack-session.md` — authenticated release technical handoff
 - `docs/architecture-authenticated-management.md` — authenticated architecture
 - `docs/security-authenticated-management.md` — security review
 - `docs/release-gate.md` — production release evidence
