@@ -1,5 +1,4 @@
 {
-  "accentColor": "#12675f",
-  "baseFontSize": 16,
-  "cssTheme": ""
+  "theme": "obsidian",
+  "accentColor": "#8fbf3d"
 }

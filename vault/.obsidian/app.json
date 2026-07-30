@@ -1,7 +1,6 @@
 {
   "alwaysUpdateLinks": true,
-  "newFileLocation": "current",
-  "attachmentFolderPath": "attachments",
-  "showUnsupportedFiles": true,
-  "useMarkdownLinks": false
+  "newFileLocation": "folder",
+  "newFileFolderPath": "inbox",
+  "attachmentFolderPath": "assets"
 }
