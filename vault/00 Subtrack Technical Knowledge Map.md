@@ -37,4 +37,4 @@ flowchart LR
   G --> V[Vercel release]
 ```
 
-Last consolidated: 2026-07-30. Supabase migration and Vercel secret configuration are verified; production application deployment remains pending in [[operations/Deployment and Operations]].
+Last consolidated: 2026-07-30. Supabase migration, Vercel secrets, production deployment, automated authenticated CRUD verification, and owner-confirmed credential login are recorded in [[operations/Deployment and Operations]].

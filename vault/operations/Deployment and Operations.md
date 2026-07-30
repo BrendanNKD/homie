@@ -36,5 +36,8 @@ All three migrations are recorded and checksum-skip on replay. Verification pass
 ## Vercel configuration evidence — 2026-07-30
 The linked `subtrack` project stores `AUTH_USERNAME`, `AUTH_PASSWORD_HASH`, and `NEXTAUTH_SECRET` as Sensitive Production variables; `NEXTAUTH_URL` is configured and `DATABASE_URL` remains encrypted. Plaintext `AUTH_PASSWORD` was removed locally after hashing.
 
+## Production deployment evidence — 2026-07-30T12:04:00Z
+Vercel built commit `2a7797dd6ddd981a63e8105a79944996db40f428` and aliased it to `https://subtrack-fawn.vercel.app`. Automated checks pass redirect/login/health/headers, generic invalid-login 401, signed-session authorization, empty state, create/effective-price update/remove, graph/projection refresh, logout, desktop/mobile layout, no unexpected browser errors, non-leakage, and targeted subscription/throttle cleanup.
+
 ## Current state
-The authenticated release candidate is locally and remotely database-verified. Production application deployment and authenticated smoke evidence are still pending and must not be claimed until independently executed.
+The authenticated manager is deployed and verified. Automated production checks pass, and the owner confirmed the configured username/password opens the production dashboard. Plaintext remains unavailable to tooling after bcrypt conversion.

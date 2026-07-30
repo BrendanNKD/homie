@@ -24,4 +24,4 @@ Intake → BA/PM acceptance and test matrix → CTO/architecture → product des
 - Test socket child cleanup is verified to prevent retained ports.
 - Generated E2E credentials are independent random values; owner credentials never enter fixtures.
 
-Production authenticated smoke, headers, mobile, browser-console, and non-leakage evidence remain required after deployment.
+Production verification passed redirect/login/health/headers, expected invalid-login 401, signed-session CRUD and graph refresh, logout, mobile layout, browser-console classification, non-leakage, targeted cleanup, and owner-confirmed username/password login.
