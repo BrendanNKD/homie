@@ -1,23 +1,11 @@
-# dependencies
-/node_modules
-
-# Next.js build output
-/.next
-/out
-
-# local runtime configuration
-.env
-.env.local
-.env.*.local
-
-# diagnostics and generated data
+node_modules
+.next
+out
+.vercel
+test-results
+playwright-report
 *.log
 *.tsbuildinfo
-coverage
-
-# operating systems and editors
 .DS_Store
-Thumbs.db
-
-# Ollama model data must remain outside the repository
-.ollama
+.env*
+!.env.example

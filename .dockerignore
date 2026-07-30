@@ -1,9 +1,0 @@
-.git
-.codex
-.next
-node_modules
-*.log
-.env
-.env.*
-!.env.example
-README.md

@@ -1,27 +1,21 @@
 import type { Metadata, Viewport } from "next";
-
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "HOMIE — Home Ownership Decision Assistant",
-  description:
-    "Understand which Singapore housing rules may apply, with local AI and official citations.",
+  title: "Subtrack — Your subscriptions, made simple",
+  description: "A clean personal dashboard for recurring spend, renewals, and reminders.",
 };
 
 export const viewport: Viewport = {
-  colorScheme: "light",
-  themeColor: "#f5f7f4",
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#f4f1e8",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-SG">
+    <html lang="en">
       <body>{children}</body>
     </html>
   );
 }
-
