@@ -1,0 +1,24 @@
+
+Agent is already in place
+
+Build a application
+
+The problem statement is basically I want to build a subscription manger to manage personal subscriptions
+
+It should for the MVP have a dashboard for spendings renewal and reminder for now we keep the scope small
+
+Build it in nextjs and deploy it to vercel. Use d:/GitHub/homie folder in local to build the application and push it to the git remote repository
+
+You should set up a few items before starting development.
+
+Solution architect determines the architecture and tech stack to build
+Security will determine common security measures to protect the MVP application
+Designer will design the application
+Techlead will review the code written and 
+QA will test on every successful iteration
+
+Every time the QA encounters a bug, report the bug or error to the fullstack engineer to identify and then once identified fix it. Iterate untill it’s fully fixed
+
+Finally devops will push copy to vercel for demo
+
+No login just dummy data with proper UIUX and a working production copy in vercel
