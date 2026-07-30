@@ -5,28 +5,31 @@ Related: [[System Architecture]], [[Data Architecture]], [[Components and Data F
 
 | Layer | Technology | Version / mode | Purpose |
 |---|---|---|---|
-| Runtime | Node.js | >=22; verified 24.14.1 | Build, migration, and standalone server |
-| Framework | Next.js | 16.2.12 App Router | Dynamic server rendering, health route, headers, Vercel integration |
-| UI | React | 19.2.8 server-rendered | Typed presentational dashboard |
+| Runtime | Node.js | >=22; verified 24.14.1 | Build, migration, standalone server, secure tooling |
+| Framework | Next.js | 16.2.12 App Router | Protected SSR, server actions, Auth.js/health routes, Vercel integration |
+| UI | React | 19.2.8 | Server-first dashboard plus accessible client forms/dialogs |
 | Language | TypeScript | 5.9.3 strict | Contracts and compile-time checks |
-| Database | PostgreSQL | 17 locally; Supabase hosted | Durable test subscriptions, prices, and charges |
-| Driver | postgres.js | 3.4.x, max 1, prepare false | Server-only pooled SQL and Supabase transaction-pooler compatibility |
-| Local orchestration | Docker Compose | app + postgres:17-alpine | Reproducible local stack |
-| Embedded DB QA | PGlite + socket | dev-only | Real PostgreSQL semantics where Docker is unavailable |
-| Browser QA | Playwright | desktop Chromium + Pixel 7 | Production standalone-runtime E2E |
-| Styling | Plain CSS/SVG | responsive tokens | Minimal dependency and accessible presentation |
-| Hosting | Vercel + Supabase | dynamic Next.js + pooled PostgreSQL | Production demo topology |
-| Knowledge model | Obsidian Markdown + Canvas | repository-local | Linked technical architecture |
+| Authentication | NextAuth/Auth.js | next-auth 4.24.15 Credentials + JWT | Temporary one-account session boundary |
+| Credential hash | bcryptjs | 3.0.3, cost 12 | Slow password verification without plaintext persistence |
+| Validation | Zod | 4.4.3 | Server-side bounded FormData/domain validation |
+| Database | PostgreSQL | 17-compatible; Supabase hosted | Subscriptions, price history, charges, throttles, migration ledger |
+| Driver | postgres.js | 3.4.x, max 1, prepare false | Server-only SQL and pooler compatibility |
+| Local DB QA | PGlite + socket | dev-only | Executable PostgreSQL semantics where Docker is unavailable |
+| Browser QA | Playwright | desktop + mobile Chromium | Authenticated production-runtime E2E |
+| Styling | Plain CSS/SVG | responsive/accessibility tokens | Minimal dependency UI |
+| Hosting | Vercel + Supabase | dynamic Next.js + session-pooled PostgreSQL | Private production topology |
+| Knowledge | Obsidian Markdown + Canvas | repository-local | Linked architecture and evidence model |
 
 ## Commands
 ```text
 npm run db:migrate
+npm run test:unit
 npm run test:db
 npm run typecheck
 npm run lint
 npm run build
+npm run test:e2e:prepare
 npm run test:e2e
-docker compose up --build
 ```
 
-Production dependency audit reports zero vulnerabilities. Development tooling advisories are evaluated separately and do not enter the runtime image.
+Production dependency audit reports zero vulnerabilities. Docker assets remain present, but executable Docker evidence is unavailable on this host.

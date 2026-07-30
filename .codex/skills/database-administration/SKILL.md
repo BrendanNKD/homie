@@ -18,10 +18,10 @@ Use this skill whenever a change affects PostgreSQL/Supabase schema, data, queri
 8. Record exact evidence and issue a `pass`, `conditional`, or `fail` DBA gate. Never claim remote migration or restore evidence that was not executed.
 
 ## Supabase defaults
-- Vercel runtime: transaction-pooler `DATABASE_URL`, prepared statements disabled, conservative per-instance connection count.
-- Migrations: owner-supplied direct or session-pooler `DIRECT_URL` with TLS.
+- Vercel runtime and deliberate migrations: owner-approved direct/session pool connection with TLS, prepared statements disabled, and conservative per-instance connection count.
+- Never store raw client addresses in login-throttle data; use a keyed hash and bounded retention.
 - No service-role or database credential in browser code or `NEXT_PUBLIC_*` variables.
-- Public no-login data must be fictional. Real user data requires authentication, ownership columns, RLS, authorization tests, and retention controls.
+- Current single-account data is globally scoped behind server authorization. Multi-user expansion requires ownership columns, RLS, authorization tests, and retention controls.
 
 ## Release blockers
-Changed applied-migration checksum, destructive SQL without approval, missing constraints/indexes, unbounded reads, leaked secrets, remote schema drift, failed migration, absent recovery plan for durable data, or untested RLS/privileges where applicable.
+Changed applied-migration checksum, broad/destructive cleanup beyond explicit known IDs, missing constraints/indexes, unbounded reads, raw client-address storage, leaked secrets, remote schema drift, failed migration, absent recovery plan for durable data, or missing authorization/ownership redesign for multi-user scope.

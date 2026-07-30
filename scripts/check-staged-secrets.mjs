@@ -10,6 +10,9 @@ const patterns = [
   ["jwt-like-token", /eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}/],
   ["service-role-secret", /(?:service[_-]?role|SUPABASE_SERVICE_ROLE_KEY)\s*[:=]\s*["']?[A-Za-z0-9._-]{20,}/i],
   ["vercel-token", /(?:VERCEL_TOKEN|VERCEL_OIDC_TOKEN)\s*[:=]\s*["']?[A-Za-z0-9._-]{20,}/i],
+  ["bcrypt-password-hash", /\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}/],
+  ["auth-session-secret", /(?:NEXTAUTH_SECRET|AUTH_SECRET)\s*=\s*[A-Za-z0-9_./+-]{32,}/],
+  ["plaintext-auth-password", /AUTH_PASSWORD\s*=\s*\S+/],
 ];
 
 for (const file of files) {

@@ -5,31 +5,43 @@ WITH months AS (
     date_trunc('month', CURRENT_DATE),
     interval '1 month'
   )::date AS month_start
-), monthly_charges AS (
-  SELECT date_trunc('month', charged_on)::date AS month_start, SUM(amount) AS amount
-  FROM subscription_charges
-  WHERE charged_on >= date_trunc('month', CURRENT_DATE) - interval '5 months'
-    AND charged_on < date_trunc('month', CURRENT_DATE) + interval '1 month'
-  GROUP BY 1
-), totals AS (
+), monthly_commitments AS (
   SELECT
-    COALESCE(SUM(amount) FILTER (
-      WHERE charged_on >= date_trunc('month', CURRENT_DATE)
-        AND charged_on < date_trunc('month', CURRENT_DATE) + interval '1 month'
-    ), 0) AS current_month_spend,
-    COALESCE(SUM(amount), 0) AS total_spend
-  FROM subscription_charges
+    months.month_start,
+    COALESCE(SUM(
+      CASE subscriptions.billing_interval
+        WHEN 'monthly' THEN effective_price.price
+        WHEN 'annual' THEN effective_price.price / 12
+      END
+    ), 0)::numeric AS amount
+  FROM months
+  LEFT JOIN subscriptions
+    ON subscriptions.started_on < (months.month_start + interval '1 month')::date
+   AND (subscriptions.ended_on IS NULL OR subscriptions.ended_on >= months.month_start)
+  LEFT JOIN LATERAL (
+    SELECT price_history.price
+    FROM subscription_price_history AS price_history
+    WHERE price_history.subscription_id = subscriptions.id
+      AND price_history.effective_from < (months.month_start + interval '1 month')::date
+    ORDER BY price_history.effective_from DESC, price_history.id DESC
+    LIMIT 1
+  ) AS effective_price ON subscriptions.id IS NOT NULL
+  GROUP BY months.month_start
+), totals AS (
+  SELECT amount AS current_month_spend, amount * 12 AS annual_commitment
+  FROM monthly_commitments
+  ORDER BY month_start DESC
+  LIMIT 1
 )
 SELECT
-  months.month_start::text,
-  COALESCE(monthly_charges.amount, 0)::text AS amount,
-  totals.current_month_spend::text,
-  totals.total_spend::text,
+  monthly_commitments.month_start::text,
+  ROUND(monthly_commitments.amount, 2)::text AS amount,
+  ROUND(totals.current_month_spend, 2)::text AS current_month_spend,
+  ROUND(totals.annual_commitment, 2)::text AS total_spend,
   CURRENT_DATE::text AS as_of
-FROM months
-LEFT JOIN monthly_charges USING (month_start)
+FROM monthly_commitments
 CROSS JOIN totals
-ORDER BY months.month_start;
+ORDER BY monthly_commitments.month_start;
 `;
 
 export const SUBSCRIPTIONS_QUERY = `

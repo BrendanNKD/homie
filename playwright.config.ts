@@ -17,7 +17,7 @@ export default defineConfig({
     { name: "mobile-chromium", use: { ...devices["Pixel 7"] } },
   ],
   webServer: {
-    command: "node scripts/prepare-standalone.mjs && cross-env PORT=3100 HOSTNAME=127.0.0.1 node --env-file=.env.local .next/standalone/server.js",
+    command: "node scripts/prepare-standalone.mjs && node scripts/start-e2e-server.mjs",
     url: "http://localhost:3100",
     reuseExistingServer: true,
     timeout: 120_000,

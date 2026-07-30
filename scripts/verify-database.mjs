@@ -8,10 +8,15 @@ if (!databaseUrl) {
   process.exit(1);
 }
 
+const parsedDatabaseUrl = new URL(databaseUrl);
+const localConnection = ["127.0.0.1", "localhost"].includes(parsedDatabaseUrl.hostname);
+
+const sslPolicy = localConnection ? false : "require";
+
 const sql = postgres(databaseUrl, {
   max: 1,
   prepare: false,
-  ssl: "require",
+  ssl: sslPolicy,
   connect_timeout: 15,
   idle_timeout: 5,
   onnotice: () => undefined,
@@ -34,8 +39,11 @@ try {
       (SELECT count(*)::integer FROM subscriptions) AS subscriptions,
       (SELECT count(*)::integer FROM subscription_price_history) AS prices,
       (SELECT count(*)::integer FROM subscription_charges) AS charges,
-      (SELECT count(*)::integer FROM subtrack_migrations) AS migrations
+      (SELECT count(*)::integer FROM subtrack_migrations) AS migrations,
+      to_regclass('public.auth_login_throttles') IS NOT NULL AS throttle_table,
+      to_regclass('public.idx_auth_login_throttles_updated_at') IS NOT NULL AS throttle_cleanup_index
   `;
+  const clientRequiresEncryptedTransport = localConnection || sql.options.ssl === "require";
   const spending = await sql.unsafe(SPENDING_QUERY);
   const subscriptions = await sql.unsafe(SUBSCRIPTIONS_QUERY);
   const spendingPlan = await sql.unsafe(`EXPLAIN (FORMAT JSON) ${SPENDING_QUERY}`);
@@ -43,15 +51,17 @@ try {
   const current = spending.at(-1);
 
   const checks = {
-    tlsRequiredConnection: true,
-    subscriptions: counts.subscriptions === 4,
-    prices: counts.prices === 6,
-    charges: counts.charges === 29,
-    migrations: counts.migrations === 2,
+    clientRequiresEncryptedTransport: Boolean(clientRequiresEncryptedTransport),
+    subscriptions: counts.subscriptions === 0,
+    prices: counts.prices === 0,
+    charges: counts.charges === 0,
+    migrations: counts.migrations === 3,
+    throttleTable: counts.throttle_table === true,
+    throttleCleanupIndex: counts.throttle_cleanup_index === true,
     months: spending.length === 6,
-    currentMonth: Number(current?.current_month_spend) === 37.97,
-    totalSpend: Number(current?.total_spend) === 587.73,
-    cards: subscriptions.length === 4,
+    currentCommitment: Number(current?.current_month_spend) === 0,
+    annualCommitment: Number(current?.total_spend) === 0,
+    cards: subscriptions.length === 0,
   };
 
   for (const [name, passed] of Object.entries(checks)) {

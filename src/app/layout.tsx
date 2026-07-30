@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Subtrack — Subscription spending, clearly",
-  description: "A minimal view of monthly spending, total charges, subscription age, and price history.",
+  description: "A private manager for subscriptions, effective-dated prices, and recurring commitments.",
 };
 
 export const viewport: Viewport = {

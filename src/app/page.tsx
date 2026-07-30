@@ -1,40 +1,34 @@
+import { getServerSession } from "next-auth";
+import { redirect } from "next/navigation";
 import { SubscriptionDashboard } from "@/components/subscription-dashboard";
+import { authOptions } from "@/lib/auth/options";
 import { getDashboardData } from "@/lib/db/queries";
 
 export const dynamic = "force-dynamic";
-export const revalidate = 0;
 
-function databaseErrorCode(error: unknown) {
-  if (typeof error === "object" && error !== null && "code" in error) {
-    return String(error.code).slice(0, 40);
-  }
-  if (error instanceof Error && error.message === "DATABASE_URL_NOT_CONFIGURED") {
-    return "not_configured";
-  }
-  return "unknown";
+function UnavailableState() {
+  return (
+    <main className="unavailable-shell">
+      <section className="unavailable-card" aria-labelledby="unavailable-title">
+        <span className="brand-mark" aria-hidden="true">ST</span>
+        <p className="eyebrow">DATA SERVICE UNAVAILABLE</p>
+        <h1 id="unavailable-title">We couldn’t load your subscriptions.</h1>
+        <p>Please try again shortly. No changes were made.</p>
+      </section>
+    </main>
+  );
 }
 
 export default async function Home() {
-  let data: Awaited<ReturnType<typeof getDashboardData>> | null = null;
+  const session = await getServerSession(authOptions);
+  if (!session) redirect("/login");
 
+  let data;
   try {
     data = await getDashboardData();
   } catch (error) {
-    console.error("[subtrack:database_unavailable]", databaseErrorCode(error));
+    console.error("DASHBOARD_DATA_UNAVAILABLE", error instanceof Error ? error.name : "UnknownError");
+    return <UnavailableState />;
   }
-
-  if (data) {
-    return <SubscriptionDashboard data={data} />;
-  }
-
-  return (
-    <main className="unavailable-shell">
-      <div className="unavailable-card">
-        <span className="brand-mark" aria-hidden="true">S+</span>
-        <p className="eyebrow">SUBTRACK</p>
-        <h1>Your subscription data is taking a pause.</h1>
-        <p>We couldn’t reach the test database. Please try again shortly.</p>
-      </div>
-    </main>
-  );
+  return <SubscriptionDashboard data={data} ownerName={session.user?.name ?? "Owner"} />;
 }
