@@ -1,0 +1,32 @@
+{
+  "nodes": [
+    {"id":"root000000000001","type":"file","file":"00 Subtrack Technical Knowledge Map.md","x":0,"y":0,"width":430,"height":340,"color":"4"},
+    {"id":"product000000001","type":"file","file":"product/Product and Scope.md","x":-980,"y":-420,"width":380,"height":280,"color":"2"},
+    {"id":"system0000000001","type":"file","file":"architecture/System Architecture.md","x":-500,"y":-420,"width":400,"height":300,"color":"4"},
+    {"id":"stack00000000001","type":"file","file":"architecture/Technology Stack.md","x":0,"y":-500,"width":430,"height":300,"color":"5"},
+    {"id":"components0000001","type":"file","file":"architecture/Components and Data Flow.md","x":530,"y":-420,"width":410,"height":300,"color":"3"},
+    {"id":"design0000000001","type":"file","file":"architecture/UI and Design System.md","x":1030,"y":-360,"width":390,"height":280,"color":"6"},
+    {"id":"security00000001","type":"file","file":"architecture/Security and Privacy.md","x":-930,"y":310,"width":400,"height":300,"color":"1"},
+    {"id":"quality000000001","type":"file","file":"quality/Quality and Testing.md","x":-430,"y":430,"width":410,"height":300,"color":"2"},
+    {"id":"ops0000000000001","type":"file","file":"operations/Deployment and Operations.md","x":530,"y":430,"width":410,"height":300,"color":"5"},
+    {"id":"decisions0000001","type":"file","file":"decisions/Architecture Decisions.md","x":1030,"y":310,"width":390,"height":300,"color":"3"}
+  ],
+  "edges": [
+    {"id":"edge000000000001","fromNode":"root000000000001","fromSide":"left","toNode":"product000000001","toSide":"right","label":"defines"},
+    {"id":"edge000000000002","fromNode":"product000000001","fromSide":"right","toNode":"system0000000001","toSide":"left","label":"drives"},
+    {"id":"edge000000000003","fromNode":"root000000000001","fromSide":"top","toNode":"system0000000001","toSide":"bottom","label":"maps"},
+    {"id":"edge000000000004","fromNode":"root000000000001","fromSide":"top","toNode":"stack00000000001","toSide":"bottom","label":"uses"},
+    {"id":"edge000000000005","fromNode":"stack00000000001","fromSide":"right","toNode":"components0000001","toSide":"top","label":"implements"},
+    {"id":"edge000000000006","fromNode":"root000000000001","fromSide":"right","toNode":"components0000001","toSide":"left","label":"contains"},
+    {"id":"edge000000000007","fromNode":"components0000001","fromSide":"right","toNode":"design0000000001","toSide":"left","label":"renders"},
+    {"id":"edge000000000008","fromNode":"product000000001","fromSide":"bottom","toNode":"security00000001","toSide":"top","label":"constrains data"},
+    {"id":"edge000000000009","fromNode":"system0000000001","fromSide":"bottom","toNode":"security00000001","toSide":"top","label":"defines boundaries"},
+    {"id":"edge000000000010","fromNode":"root000000000001","fromSide":"bottom","toNode":"quality000000001","toSide":"top","label":"verified by"},
+    {"id":"edge000000000011","fromNode":"security00000001","fromSide":"right","toNode":"quality000000001","toSide":"left","label":"gated by"},
+    {"id":"edge000000000012","fromNode":"quality000000001","fromSide":"right","toNode":"ops0000000000001","toSide":"left","label":"releases"},
+    {"id":"edge000000000013","fromNode":"root000000000001","fromSide":"bottom","toNode":"ops0000000000001","toSide":"top","label":"deployed through"},
+    {"id":"edge000000000014","fromNode":"decisions0000001","fromSide":"left","toNode":"ops0000000000001","toSide":"right","label":"governs"},
+    {"id":"edge000000000015","fromNode":"decisions0000001","fromSide":"top","toNode":"design0000000001","toSide":"bottom","label":"records"},
+    {"id":"edge000000000016","fromNode":"root000000000001","fromSide":"right","toNode":"decisions0000001","toSide":"left","label":"explained by"}
+  ]
+}
