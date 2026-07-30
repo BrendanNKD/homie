@@ -20,5 +20,9 @@ The complete audit reports nine high-severity DoS advisories in ESLint/minimatch
 - In-memory demo additions are intentionally non-durable.
 - Real accounts, notifications, and persistence require a new threat model before implementation.
 
+## Deployment verification
+- Vercel production alias: https://subtrack-fawn.vercel.app
+- Verified at 2026-07-30T08:10:26Z: HTTP 200, static cache hit, HSTS, configured CSP/hardening headers, dashboard render, functional add-dialog opening, and zero browser console/JavaScript errors.
+
 ## Rollback
 Revert the feature deployment to the previous Vercel deployment or remove the feature branch. No data migration or durable state exists.

@@ -29,8 +29,8 @@ MVP observability is limited to Vercel deployment/build status and HTTP availabi
 Promote the previous Vercel deployment or revert the release commit. There is no migration, durable application data, or cache invalidation procedure.
 
 ## Current release state
-- Local release commit: `031ff59` on `feature/subscription-manager`.
-- Git push: blocked pending trusted GitHub SSH host/access configuration.
-- Vercel production URL: pending official device authorization and deployment.
-
-Update this note after deployment verification.
+- Git branch: `feature/subscription-manager`, pushed to `https://github.com/BrendanNKD/homie`.
+- Knowledge-graph commit: `95c815b` (a final deployment-reference commit follows this note).
+- Vercel project: `brendannkds-projects/subtrack`.
+- Production URL: https://subtrack-fawn.vercel.app
+- Verification at 2026-07-30T08:10:26Z: HTTP 200, Vercel cache hit, HTTPS/HSTS and application hardening headers present, dashboard loaded, add dialog opened, and browser console had zero messages/errors.
